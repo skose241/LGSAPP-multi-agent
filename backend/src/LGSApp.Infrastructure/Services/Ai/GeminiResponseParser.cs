@@ -73,7 +73,7 @@ public static class GeminiResponseParser
             var root = document.RootElement;
             if (root.ValueKind != JsonValueKind.Object)
             {
-                return Fail(AiErrorKind.InvalidOutput, "Yanıt biçimi beklenmeyen.");
+                return Fail(AiErrorKind.InvalidOutput, "Yanıt beklenmeyen biçimde.");
             }
 
             var input = ReadInt(root, "usageMetadata", "promptTokenCount");

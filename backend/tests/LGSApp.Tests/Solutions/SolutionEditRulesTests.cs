@@ -43,7 +43,7 @@ public class SolutionEditRulesTests
     [Fact]
     public void Lock_message_is_turkish_and_explains_the_wait()
     {
-        Assert.Contains("şikayet", SolutionEditRules.PendingReportMessage);
+        Assert.Contains("şikâyet", SolutionEditRules.PendingReportMessage);
         Assert.Contains("inceleme bitene kadar", SolutionEditRules.PendingReportMessage);
     }
 }

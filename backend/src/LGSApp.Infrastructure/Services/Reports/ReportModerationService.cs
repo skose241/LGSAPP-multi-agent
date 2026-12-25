@@ -139,15 +139,15 @@ public sealed class ReportModerationService(
     private const int NoteMaxLength = 500;
     private const int ReasonMaxLength = 300;
     private const int SummaryMaxLength = 200;
-    private const string ReportNotFound = "Şikayet bulunamadı.";
-    private const string AcceptedMessage = "Şikayetiniz incelendi ve gerekli işlem yapıldı.";
-    private const string RejectedMessage = "Şikayetiniz incelendi; herhangi bir işlem yapılmasına gerek görülmedi.";
+    private const string ReportNotFound = "Şikâyet bulunamadı.";
+    private const string AcceptedMessage = "Şikâyetiniz incelendi ve gerekli işlem yapıldı.";
+    private const string RejectedMessage = "Şikâyetiniz incelendi; herhangi bir işlem yapılmasına gerek görülmedi.";
 
     public async Task<ServiceResult<ReportListView>> ListAsync(Actor actor, ReportListQuery query, CancellationToken cancellationToken = default)
     {
         if (!actor.IsModerator)
         {
-            return Fail.Forbidden("Şikayetleri yalnızca öğretmen veya müdür görebilir.");
+            return Fail.Forbidden("Şikâyetleri yalnızca öğretmen veya müdür görebilir.");
         }
 
         if (query.Page < 1)
@@ -200,7 +200,7 @@ public sealed class ReportModerationService(
     {
         if (!actor.IsModerator)
         {
-            return Fail.Forbidden("Şikayetleri yalnızca öğretmen veya müdür görebilir.");
+            return Fail.Forbidden("Şikâyetleri yalnızca öğretmen veya müdür görebilir.");
         }
 
         var report = await db.Reports.AsNoTracking().FirstOrDefaultAsync(r => r.Id == reportId, cancellationToken);
@@ -246,7 +246,7 @@ public sealed class ReportModerationService(
     {
         if (!actor.IsModerator)
         {
-            return Fail.Forbidden("Şikayetleri yalnızca öğretmen veya müdür işleyebilir.");
+            return Fail.Forbidden("Şikâyetleri yalnızca öğretmen veya müdür işleyebilir.");
         }
 
         if (!Enum.IsDefined(command.Action))
@@ -291,17 +291,17 @@ public sealed class ReportModerationService(
 
         if (report.Status != ReportStatus.Pending)
         {
-            return Fail.Conflict("Bu şikayet zaten işlenmiş.");
+            return Fail.Conflict("Bu şikâyet zaten işlenmiş.");
         }
 
         if (!report.RowVersion.AsSpan().SequenceEqual(command.RowVersion))
         {
-            return Fail.Conflict("Şikayet başka bir işlemle değiştirilmiş. Sayfayı yenileyip tekrar deneyin.");
+            return Fail.Conflict("Şikâyet başka bir işlemle değiştirilmiş. Sayfayı yenileyip tekrar deneyin.");
         }
 
         if (command.Action == ReportResolveAction.ChangeAnswerKey && report.TargetType != ReportTargetType.Question)
         {
-            return Fail.Validation("Doğru cevap yalnızca soru şikayetlerinde değiştirilebilir.");
+            return Fail.Validation("Doğru cevap yalnızca soru şikâyetlerinde değiştirilebilir.");
         }
 
         var group = await SameTarget(db.Reports, report)
@@ -412,7 +412,7 @@ public sealed class ReportModerationService(
         }
         catch (DbUpdateConcurrencyException)
         {
-            return Fail.Conflict("Şikayet başka bir işlemle değiştirilmiş. Sayfayı yenileyip tekrar deneyin.");
+            return Fail.Conflict("Şikâyet başka bir işlemle değiştirilmiş. Sayfayı yenileyip tekrar deneyin.");
         }
 
         return ServiceResult<ReportResolveView>.Ok(new ReportResolveView(
@@ -475,7 +475,7 @@ public sealed class ReportModerationService(
                     return ServiceResult.Ok();
                 }
 
-                var reason = note ?? "Şikayet üzerine kaldırıldı.";
+                var reason = note ?? "Şikâyet üzerine kaldırıldı.";
                 if (reason.Length > ReasonMaxLength)
                 {
                     reason = reason[..ReasonMaxLength];

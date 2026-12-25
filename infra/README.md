@@ -1,6 +1,6 @@
 # LGSApp Azure yayını (altyapı, betikler, CI/CD)
 
-Hedef: tek App Service planında (Linux B1) API + web, Azure SQL (Basic 5 DTU), Storage (özel `images` konteyneri), Key Vault (RBAC). Veri taşınmaz; boş veritabanıyla temiz başlangıç yapılır.
+Hedef: tek App Service planında (Linux; Bicep varsayılanı B1, canlıda B2) API + web, Azure SQL (Basic 5 DTU), Storage (özel `images` konteyneri), Key Vault (RBAC). Veri taşınmaz; boş veritabanıyla temiz başlangıç yapılır.
 
 ## Dosyalar
 
@@ -41,7 +41,7 @@ Hedef: tek App Service planında (Linux B1) API + web, Azure SQL (Basic 5 DTU), 
 - SQL güvenlik duvarı: "Azure hizmetlerine izin ver" (0.0.0.0) kuralı vardır (VNet yok). Migration sırasında çalıştıranın IP'si için geçici kural açılıp `finally` ile silinir.
 - `appsettings.Development.json` (geliştirme pepper'ı içerir) yayın paketine `publish-api.ps1` tarafından alınmaz (aşağıya bakın).
 - `deployMonitoring=true` ise Log Analytics (günlük üst sınır `logDailyCapGb`) ve Application Insights kurulur; web uygulamasına Node otomatik izleme eklenir, API için yalnızca konsol/HTTP günlükleri Log Analytics'e gider (API'de Application Insights SDK yok).
-- Web uygulamasının kendi adresi (`APP_ORIGIN`, CORS) `https://<ad>.azurewebsites.net` olarak varsayılır. Özel alan adı kullanılacaksa `APP_ORIGIN` ve `Cors__AllowedOrigins__0` elle güncellenmelidir.
+- Web uygulamasının kendi adresi (`APP_ORIGIN`, CORS) `https://<ad>.azurewebsites.net` olarak varsayılır. Özel alan adı `webCustomDomains` ile tanımlanınca `APP_ORIGIN` ve API CORS bu adları da içerir (aşağıdaki "Özel alan adı" bölümü).
 
 ## İlk kurulum sırası (yerel betikler)
 
@@ -78,7 +78,7 @@ Cloudflare kayıtlarının tümü yalnızca DNS (gri bulut) olmalıdır. Neden: 
 
 - `ci.yml`: backend (build `-warnaserror`, test, OpenAPI farkı, güvenlik açığı denetimi), frontend (lint, typecheck, test, build, şema farkı, `pnpm audit --prod` yalnız uyarı), smoke (Linux Release publish + Production + Azurite), e2e (yalnız elle, taslak).
 - SQL Server için "servis konteyneri" yerine `docker run` adımı kullanılır; çünkü servis konteyneri iş adımlarından önce başlar ve iş başında rastgele üretilen SA şifresi ona verilemez. Azurite de `--skipApiVersionCheck` bayrağı gerektiği için aynı şekilde `docker run` ile başlar.
-- `deploy.yml`: `workflow_dispatch`, `environment: production` (manuel onay), `azure/login` ile OIDC. **Abonelik ve federated credential kurulunca etkinleşir.** Gerekenler:
+- `deploy.yml`: `workflow_dispatch`, `environment: production` (manuel onay), `azure/login` ile OIDC. Canlı dağıtım bu iş akışıyla yapılır. Kurulum için gerekenler:
   1. Entra uygulaması + hizmet sorumlusu oluşturun, federated credential ekleyin (konu: `repo:<sahip>/<depo>:environment:production`, hedef kitle `api://AzureADTokenExchange`).
   2. Hizmet sorumlusuna kaynak grubunda `Contributor` ve Key Vault'ta `Key Vault Secrets User` verin.
   3. GitHub `production` ortamında `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` sırlarını tanımlayın ve onaylayıcı ekleyin.
@@ -93,19 +93,19 @@ Cloudflare kayıtlarının tümü yalnızca DNS (gri bulut) olmalıdır. Neden: 
 | Zip içi yol ayırıcıları | Windows PowerShell 5.1'in `ZipFile.CreateFromDirectory` çıktısı ters eğik çizgi kullanıyordu; yazılan yardımcı `/` kullanıyor (doğrulandı) |
 | Migration paketi (`dotnet ef migrations bundle`) | Yerelde üretildi ve LocalDB'ye uygulandı (16 migration) |
 | `smoke.sh` | Yerelde (Windows, LocalDB + Azurite) çalıştırıldı ve geçti; LocalDB `ProductionGuards` tarafından reddedildiği için yalnızca bu yerel denemede `SMOKE_ENVIRONMENT=Development` kullanıldı. Production + gerçek SQL/Linux koşusu CI'da ilk kez yapılacak |
-| `ci.yml`, `deploy.yml` | YAML sözdizimi doğrulandı; `actionlint` çalıştırılamadı; GitHub üzerinde hiç koşmadı |
-| Bicep (`az bicep build`/lint) | `main.bicep` ve `budget.bicep` için `az bicep build` ve `az bicep lint` temiz (v0.49.2); gerçek dağıtım denenmedi |
-| PowerShell 7 / Linux | Denenmedi (yalnızca yol ayırıcıları `/` olarak yazıldı) |
+| `ci.yml`, `deploy.yml` | GitHub üzerinde koşuyor; canlı dağıtımlar `deploy.yml` ile yapılıyor |
+| Bicep (`az bicep build`/lint) | `main.bicep` ve `budget.bicep` için `az bicep build` ve `az bicep lint` temiz (v0.49.2); `lgsapp-rg` kaynak grubuna dağıtıldı |
+| PowerShell 7 / Linux | `deploy.yml` üzerinden Linux runner'da çalışıyor |
 | e2e işi | Doğrulanmadı |
-| `deploy-*.ps1`, `set-secrets.ps1`, `migrate-db.ps1` Azure adımları | Abonelik yok; yalnızca sözdizimi ayrıştırması yapıldı |
+| `deploy-*.ps1`, `set-secrets.ps1`, `migrate-db.ps1` Azure adımları | İlk kurulumda gerçek abonelikte çalıştırıldı |
 
 ## Bilinen riskler
 
 - Key Vault referansları yeni sırları en geç 24 saatte alır; sır yazdıktan sonra `set-secrets.ps1 -RestartApps` kullanın.
 - İlk dağıtımda rol ataması yayılmadan `set-secrets.ps1` yazma hatası verebilir; betik yeniden dener.
-- B1'de iki uygulama tek VM'i paylaşır (1,75 GB RAM); Next.js ve .NET birlikte sıkışırsa B2'ye geçin (`appServiceSku`).
+- B1'de iki uygulama tek VM'i paylaşır (1,75 GB RAM); Next.js ve .NET birlikte sıkışırsa B2'ye geçin (`appServiceSku`). Canlıda bu nedenle B2 kullanılıyor.
 - Yayın paketini Windows'ta derlemek `sharp` için yalnızca `win32` ikili dosyasını (`@img/sharp-win32-x64`) taşır; Linux sürümü yoktur (`images.unoptimized` olduğundan çalışma zamanında kullanılmaz). Üretim paketini mümkünse CI'da (Linux) üretin.
-- Gemini API anahtarları canlı CFML sistemiyle ortaksa iki sistem aynı kotayı kullanır.
+- Gemini API anahtarları başka bir sistemle ortak kullanılırsa iki sistem aynı kotayı paylaşır (v2 için ayrı anahtarlar kullanılıyor).
 - Key Vault temizleme koruması (`enableKeyVaultPurgeProtection`) varsayılan olarak açıktır. Açıldıktan sonra kapatılamaz; pepper (şifre kurtarma kodlarının anahtarı) kaybını önlemek için bilerek açık bırakılmıştır. Silinen kasanın adı bekleme süresince yeniden kullanılamaz.
 - Web uygulamalarında FTP ve SCM için temel kimlik doğrulama (kullanıcı adı/şifre) kapalıdır (`basicPublishingCredentialsPolicies`). `az webapp deploy` Entra kimliğiyle çalışmaya devam eder; betikler ve `deploy.yml` yayın profili veya temel kimlik doğrulama kullanmaz.
 
@@ -113,7 +113,7 @@ Cloudflare kayıtlarının tümü yalnızca DNS (gri bulut) olmalıdır. Neden: 
 
 - **SQL güvenlik duvarı ve yönetici hesabı:** "Azure hizmetlerine izin ver" kuralı açıktır ve uygulama SQL sunucu yöneticisi kimliğiyle bağlanır. Yayın sonrası plan: uygulama için managed identity + contained user (çalışma zamanında `db_datareader`/`db_datawriter`; `db_ddladmin` yalnızca migration için ayrı kimlikte), ardından sunucu yöneticisi şifresinin bağlantı dizesinden çıkarılması ve gerekirse kuralın daraltılması.
 - **Key Vault yetki kapsamı:** web uygulamalarının kimliği kasa kapsamında `Key Vault Secrets User` rolündedir; her uygulama kasadaki tüm sırları okuyabilir. İleride sır kapsamlı rol ataması ya da ABAC koşulu ile kısıtlanmalıdır.
-- **CSP rapor modunda başlar:** `cspReportOnly=true`. `/csp-report` günlükleri birkaç gün izlenmeli, meşru kaynaklar eklendikten sonra `cspReportOnly=false` ile altyapı yeniden dağıtılmalıdır. Kontrol listesi: [ ] yayından sonra 3-5 gün içinde CSP raporlarını incele ve `cspReportOnly=false` ile yeniden dağıt (tarih: ____).
+- **CSP rapor modunda başlar:** `cspReportOnly=true`. `/csp-report` günlükleri birkaç gün izlenmeli, meşru kaynaklar eklendikten sonra `cspReportOnly=false` ile altyapı yeniden dağıtılmalıdır. Canlıda zorlayıcı moda 2026-11-25'te geçildi.
 - **GitHub `production` ortamı:** depo ayarlarında (Settings > Environments > production) onaylayıcı ve "yalnız `main` dalı" dağıtım kuralı MUTLAKA kurulmalıdır; kurulmazsa OIDC kimliği başka dallardan kullanılabilir. Bu ayar depo içinde kodla tanımlanamaz.
 - **Sırlar komut satırında:** SQL yönetici şifresi dağıtım sırasında, `set-secrets.ps1` sırları `az keyvault secret set` çağrısında kısa süre yerel işlemin komut satırı argümanında görünür. Paylaşımlı olmayan bir makinede çalıştırın.
 - **Depolama paylaşımlı anahtar erişimi:** `allowSharedKeyAccess` açık kalmalıdır; blob SAS adresleri hesap anahtarıyla imzalanır. Anahtar sızarsa depolama hesabı anahtarı döndürülmelidir (Key Vault'taki `Storage-ConnectionString` güncellenir).

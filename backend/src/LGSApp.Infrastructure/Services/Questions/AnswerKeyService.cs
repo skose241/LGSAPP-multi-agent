@@ -227,7 +227,7 @@ public sealed class AnswerKeyService(
                     new NotificationDraft(
                         report.ReporterUserId,
                         NotificationType.ReportResolved,
-                        "Şikayetiniz incelendi ve sorunun doğru cevabı düzeltildi.",
+                        "Şikâyetiniz incelendi ve sorunun doğru cevabı düzeltildi.",
                         QuestionId: questionId,
                         SenderUserId: actor.UserId),
                     false,

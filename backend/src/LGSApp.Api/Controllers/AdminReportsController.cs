@@ -36,7 +36,7 @@ public class AdminReportsController(IReportModerationService moderation) : Contr
 
         if (reason is { } r && !Enum.IsDefined(r))
         {
-            return InvalidFilter("Geçersiz şikayet nedeni.");
+            return InvalidFilter("Geçersiz şikâyet nedeni.");
         }
 
         var query = new ReportListQuery(status, targetType, reason, questionId, page, pageSize);

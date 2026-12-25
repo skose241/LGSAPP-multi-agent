@@ -23,7 +23,7 @@ Eski sistemden veri taşınmaz; boş veritabanıyla temiz başlangıç yapılır
 
 1. Migration: `dotnet ef database update` (veya migration betiği). Uygulama başlangıçta migration uygulamaz; bekleyen migration varsa hem API hem sunucu komutları hata verip durur.
 2. Referans veri: `dotnet LGSApp.Api.dll seed-reference-data --dry-run` ile ne ekleneceğine bakın, ardından `dotnet LGSApp.Api.dll seed-reference-data` çalıştırın. Komut tekrar çalıştırılabilir; var olan ders/konuya dokunmaz. Bağlantı `ConnectionStrings__DefaultConnection` ile verilir.
-3. İlk müdür: API ilk açılışta şu ortam değişkenleriyle müdür hesabını oluşturur: `Seed__Enabled=true`, `Seed__AdminUserName`, `Seed__AdminPassword` (tek seferlik şifre; parola kurallarına uymalıdır). İlk girişte şifre değiştirmek zorunludur. `Seed:Enabled` varsayılanı yayında `false` olduğundan açıkça `true` verilmelidir.
+3. İlk müdür: API ilk açılışta şu ortam değişkenleriyle müdür hesabını oluşturur: `Seed__Enabled=true`, `Seed__AdminUserName`, `Seed__AdminPassword` (tek seferlik şifre; şifre kurallarına uymalıdır). İlk girişte şifre değiştirmek zorunludur. `Seed:Enabled` varsayılanı yayında `false` olduğundan açıkça `true` verilmelidir.
 4. Seed şifresinin kaldırılması: müdür ilk girişle şifresini değiştirdikten sonra `Seed__AdminPassword` (ve `Seed__Enabled`) ortam değişkenlerini silip uygulamayı yeniden başlatın. Değerler kalırsa ve müdürün kullanıcı adı değişir ya da hesap silinirse, bilinen ilk şifreyle yeni bir müdür hesabı yeniden oluşur.
 
 Müdür şifresini kaybederse son çare: `dotnet LGSApp.Api.dll reset-mudur-password <kullaniciAdi>`.

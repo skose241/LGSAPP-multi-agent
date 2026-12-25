@@ -93,7 +93,7 @@ const generalSettingInfos: Record<string, GeneralSettingInfo> = {
   },
   cozumEsikYanlisOrani: {
     label: "Yanlış Cevap Oranı Eşiği (%)",
-    hint: "Yanlış cevap oranı bu yüzdeyi aşan sorular çözüm bekleyenler listesine düşer.",
+    hint: "Yanlış cevap oranı bu yüzdeye ulaşan veya aşan sorular çözüm bekleyenler listesine düşer.",
     caution: "Öğretmenlerin çözüm bekleyenler listesindeki sorular hemen değişir; 0 değeri eşiği fiilen kaldırır.",
   },
 };

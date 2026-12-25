@@ -16,5 +16,5 @@ public record RemoveCommentRequest(
     [Required(ErrorMessage = "Kaldırma nedeni zorunludur."), NoControlChars, StringLength(300, ErrorMessage = "Kaldırma nedeni en fazla {1} karakter olabilir.")] string Reason);
 
 public record CreateReportRequest(
-    [EnumDataType(typeof(ReportReason), ErrorMessage = "Geçersiz şikayet nedeni.")] ReportReason Reason,
-    [Required(ErrorMessage = "Şikayet açıklaması zorunludur."), NoControlChars, StringLength(500, ErrorMessage = "Şikayet açıklaması en fazla {1} karakter olabilir.")] string Description);
+    [EnumDataType(typeof(ReportReason), ErrorMessage = "Geçersiz şikâyet nedeni.")] ReportReason Reason,
+    [Required(ErrorMessage = "Şikâyet açıklaması zorunludur."), NoControlChars, StringLength(500, ErrorMessage = "Şikâyet açıklaması en fazla {1} karakter olabilir.")] string Description);

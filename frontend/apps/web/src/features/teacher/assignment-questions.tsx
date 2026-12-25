@@ -265,7 +265,7 @@ function QuestionRow({ question, index, total, editable, busy, onMove, onEdit, o
                 size="icon"
                 disabled={busy || index === 0}
                 onClick={() => onMove("up")}
-                aria-label={`Soru ${number}'i yukarı taşı`}
+                aria-label={`${number}. soruyu yukarı taşı`}
                 data-move={`${question.id}-up`}
               >
                 <ArrowUp aria-hidden="true" />
@@ -276,16 +276,16 @@ function QuestionRow({ question, index, total, editable, busy, onMove, onEdit, o
                 size="icon"
                 disabled={busy || index === total - 1}
                 onClick={() => onMove("down")}
-                aria-label={`Soru ${number}'i aşağı taşı`}
+                aria-label={`${number}. soruyu aşağı taşı`}
                 data-move={`${question.id}-down`}
               >
                 <ArrowDown aria-hidden="true" />
               </Button>
-              <Button type="button" variant="secondary" onClick={(event) => onEdit(event.currentTarget)} aria-label={`Soru ${number}'i düzenle`}>
+              <Button type="button" variant="secondary" onClick={(event) => onEdit(event.currentTarget)} aria-label={`${number}. soruyu düzenle`}>
                 <Pencil aria-hidden="true" />
                 Düzenle
               </Button>
-              <Button type="button" variant="secondary" onClick={(event) => onRemove(event.currentTarget)} aria-label={`Soru ${number}'i çıkar`}>
+              <Button type="button" variant="secondary" onClick={(event) => onRemove(event.currentTarget)} aria-label={`${number}. soruyu çıkar`}>
                 <Trash2 aria-hidden="true" />
                 Çıkar
               </Button>

@@ -83,7 +83,7 @@ const errorKindLabels: Record<string, string> = {
   none: "Hata Yok",
   rateLimited: "İstek Sınırı",
   quotaExhausted: "Günlük Kota Doldu",
-  unavailable: "Sağlayıcı Ulaşılamıyor",
+  unavailable: "Sağlayıcıya Ulaşılamıyor",
   timeout: "Zaman Aşımı",
   authFailed: "Anahtar Reddedildi",
   invalidRequest: "Geçersiz İstek",

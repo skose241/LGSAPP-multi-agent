@@ -26,7 +26,7 @@ public sealed class ReportService(
     IQuestionAccessService access,
     TurkeyTime clock) : IReportService
 {
-    public const string WrongAnswerKeyNeedsAnswerMessage = "Yanlış cevap anahtarı şikayeti için önce soruyu cevaplamalısınız.";
+    public const string WrongAnswerKeyNeedsAnswerMessage = "Yanlış cevap anahtarı şikâyeti için önce soruyu cevaplamalısınız.";
 
     private const int DescriptionColumnMaxLength = 500;
 
@@ -40,7 +40,7 @@ public sealed class ReportService(
 
     public async Task<ServiceResult<ReportCreatedView>> CreateForCommentAsync(Actor actor, int commentId, CreateReportCommand command, CancellationToken cancellationToken = default)
     {
-        var prepared = await PrepareAsync(actor, command, CommentReasons, "Yorum şikayeti için geçerli nedenler: uygunsuz içerik, spam veya diğer.", cancellationToken);
+        var prepared = await PrepareAsync(actor, command, CommentReasons, "Yorum şikâyeti için geçerli nedenler: uygunsuz içerik, spam veya diğer.", cancellationToken);
         if (!prepared.Succeeded)
         {
             return ServiceResult<ReportCreatedView>.From(prepared);
@@ -76,7 +76,7 @@ public sealed class ReportService(
 
         if (comment.AuthorUserId == actor.UserId)
         {
-            return Fail.Validation("Kendi yorumunuzu şikayet edemezsiniz.");
+            return Fail.Validation("Kendi yorumunuzu şikâyet edemezsiniz.");
         }
 
         if (comment.Status != CommentStatus.Active)
@@ -89,7 +89,7 @@ public sealed class ReportService(
             cancellationToken);
         if (duplicate)
         {
-            return Fail.Conflict("Bu yorumu zaten şikayet ettiniz.");
+            return Fail.Conflict("Bu yorumu zaten şikâyet ettiniz.");
         }
 
         var report = new Report
@@ -99,7 +99,7 @@ public sealed class ReportService(
             CommentId = comment.Id,
             ReportedUserId = comment.AuthorUserId
         };
-        return await SaveAsync(report, actor, command.Reason, description, Truncate(comment.Body, SnapshotMaxLength), "Bu yorumu zaten şikayet ettiniz.", cancellationToken);
+        return await SaveAsync(report, actor, command.Reason, description, Truncate(comment.Body, SnapshotMaxLength), "Bu yorumu zaten şikâyet ettiniz.", cancellationToken);
     }
 
     public async Task<ServiceResult<ReportCreatedView>> CreateForQuestionAsync(Actor actor, int questionId, CreateReportCommand command, CancellationToken cancellationToken = default)
@@ -134,7 +134,7 @@ public sealed class ReportService(
 
         if (question.AuthorUserId == actor.UserId)
         {
-            return Fail.Validation("Kendi sorunuzu şikayet edemezsiniz.");
+            return Fail.Validation("Kendi sorunuzu şikâyet edemezsiniz.");
         }
 
         var duplicate = await db.Reports.AnyAsync(
@@ -142,7 +142,7 @@ public sealed class ReportService(
             cancellationToken);
         if (duplicate)
         {
-            return Fail.Conflict("Bu soruyu zaten şikayet ettiniz.");
+            return Fail.Conflict("Bu soruyu zaten şikâyet ettiniz.");
         }
 
         var report = new Report
@@ -152,12 +152,12 @@ public sealed class ReportService(
             ReportedUserId = question.AuthorUserId
         };
         var snapshot = BuildQuestionSnapshot(question.Text, question.OptionA, question.OptionB, question.OptionC, question.OptionD, question.CorrectOption);
-        return await SaveAsync(report, actor, command.Reason, description, snapshot, "Bu soruyu zaten şikayet ettiniz.", cancellationToken);
+        return await SaveAsync(report, actor, command.Reason, description, snapshot, "Bu soruyu zaten şikâyet ettiniz.", cancellationToken);
     }
 
     public async Task<ServiceResult<ReportCreatedView>> CreateForSolutionAsync(Actor actor, int solutionId, CreateReportCommand command, CancellationToken cancellationToken = default)
     {
-        var prepared = await PrepareAsync(actor, command, SolutionReasons, "Çözüm şikayeti için geçerli nedenler: okunaksız, eksik, uygunsuz içerik, spam veya diğer.", cancellationToken);
+        var prepared = await PrepareAsync(actor, command, SolutionReasons, "Çözüm şikâyeti için geçerli nedenler: okunaksız, eksik, uygunsuz içerik, spam veya diğer.", cancellationToken);
         if (!prepared.Succeeded)
         {
             return ServiceResult<ReportCreatedView>.From(prepared);
@@ -182,7 +182,7 @@ public sealed class ReportService(
 
         if (solution.AuthorUserId == actor.UserId)
         {
-            return Fail.Validation("Kendi çözümünüzü şikayet edemezsiniz.");
+            return Fail.Validation("Kendi çözümünüzü şikâyet edemezsiniz.");
         }
 
         var duplicate = await db.Reports.AnyAsync(
@@ -190,7 +190,7 @@ public sealed class ReportService(
             cancellationToken);
         if (duplicate)
         {
-            return Fail.Conflict("Bu çözümü zaten şikayet ettiniz.");
+            return Fail.Conflict("Bu çözümü zaten şikâyet ettiniz.");
         }
 
         var report = new Report
@@ -206,7 +206,7 @@ public sealed class ReportService(
             await db.Solutions
                 .Where(s => s.Id == solutionId)
                 .ExecuteUpdateAsync(s => s.SetProperty(x => x.IsHidden, x => x.IsHidden), token);
-            return await SaveAsync(report, actor, command.Reason, description, snapshot, "Bu çözümü zaten şikayet ettiniz.", token);
+            return await SaveAsync(report, actor, command.Reason, description, snapshot, "Bu çözümü zaten şikâyet ettiniz.", token);
         }, cancellationToken);
     }
 
@@ -214,7 +214,7 @@ public sealed class ReportService(
     {
         if (!Enum.IsDefined(command.Reason))
         {
-            return Fail.Validation("Geçersiz şikayet nedeni.");
+            return Fail.Validation("Geçersiz şikâyet nedeni.");
         }
 
         if (allowedReasons is not null && !allowedReasons.Contains(command.Reason))
@@ -224,19 +224,19 @@ public sealed class ReportService(
 
         if (actor.IsModerator)
         {
-            return Fail.Forbidden("Öğretmen ve müdür şikayet oluşturamaz; içeriği doğrudan yönetebilir.");
+            return Fail.Forbidden("Öğretmen ve müdür şikâyet oluşturamaz; içeriği doğrudan yönetebilir.");
         }
 
         var minLength = await settings.GetIntAsync(SettingKeys.SikayetMinKarakter, cancellationToken);
         var description = (command.Description ?? string.Empty).Trim();
         if (description.Length < minLength)
         {
-            return Fail.Validation($"Şikayet açıklaması en az {minLength} karakter olmalıdır.");
+            return Fail.Validation($"Şikâyet açıklaması en az {minLength} karakter olmalıdır.");
         }
 
         if (description.Length > DescriptionColumnMaxLength)
         {
-            return Fail.Validation($"Şikayet açıklaması en fazla {DescriptionColumnMaxLength} karakter olabilir.");
+            return Fail.Validation($"Şikâyet açıklaması en fazla {DescriptionColumnMaxLength} karakter olabilir.");
         }
 
         return ServiceResult<string>.Ok(description);

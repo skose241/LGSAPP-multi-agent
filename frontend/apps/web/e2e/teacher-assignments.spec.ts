@@ -107,16 +107,16 @@ test.describe("ödev oluşturma ve yönetim zinciri", () => {
     expect(detail.questions[before - 2]?.text).toContain(`Havuz B ${stamp}`);
     expect(poolA.id).not.toBe(poolB.id);
 
-    await page.getByRole("button", { name: "Soru 1'i düzenle" }).click();
+    await page.getByRole("button", { name: "1. soruyu düzenle" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name: "Soruyu Düzenle" })).toBeVisible();
     await dialog.getByRole("radio", { name: "D şıkkı" }).click();
     await dialog.getByTestId("question-save").click();
     await expect(dialog).toHaveCount(0);
     await expect(page.getByTestId("assignment-question").first()).toContainText("Doğru Cevap: D");
-    await expect(page.getByRole("button", { name: "Soru 1'i düzenle" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "1. soruyu düzenle" })).toBeFocused();
 
-    await page.getByRole("button", { name: "Soru 3'i çıkar" }).click();
+    await page.getByRole("button", { name: "3. soruyu çıkar" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Soruyu Çıkar" }).click();
     await expect(page.getByTestId("assignment-question")).toHaveCount(11);
     await expect(page.getByTestId("assignment-question").last()).toHaveAttribute("data-order", "11");
@@ -778,7 +778,7 @@ test.describe("ödev düzenleme sayfası korumaları", () => {
     await page.getByLabel("Başlık", { exact: true }).fill((await assignmentDetail(teacher, id)).title);
     await expect(page.getByTestId("assignment-save")).toBeDisabled();
 
-    await page.getByRole("button", { name: "Soru 1'i düzenle" }).click();
+    await page.getByRole("button", { name: "1. soruyu düzenle" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByLabel("Konu")).toHaveValue(String(topic!.id));
     await dialog.getByLabel("Konu").selectOption("");
