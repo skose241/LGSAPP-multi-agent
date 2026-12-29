@@ -52,3 +52,4 @@ Altyapı (Bicep), yayın betikleri ve CI/CD için `infra/README.md` dosyasına b
 
 - Test veritabanı sunucusu `LGSAPP_TEST_SQL` ile verilir (varsayılan `(localdb)\MSSQLLocalDB`; `=` içeriyorsa tam bağlantı dizesi öneki sayılır).
 - `LGSAPP_TEST_REQUIRE_DB=true` iken sunucuya erişilemezse testler sessizce atlanmaz, hata verir (CI için önerilir).
+- Yarıda kesilen koşulardan kalan `LGSApp_Test_<guid>` veritabanları, veritabanı kullanan ilk testten önce silinir (yalnız varsayılan LocalDB; en az 1 saatlik ve açık bağlantısı olmayanlar).
