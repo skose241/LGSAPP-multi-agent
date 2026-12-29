@@ -838,20 +838,20 @@ Test betikleri (Python, kullan-at): `C:\Users\koses\AppData\Local\Temp\claude\9b
 ## Oturum 18 — 2026-12-28/29
 
 ### Bu oturumda yapılanlar
-- Yerel test kalıntıları silindi (kullanıcı isteğiyle): LocalDB'deki 18 `LGSApp_Test_*` ve `LGSApp_E2E` (~304 MB). `LGSApp_Demo` duruyor.
+- Yerel test kalıntıları silindi (kullanıcı isteğiyle): LocalDB'deki 18 `LGSApp_Test_*` ve `LGSApp_E2E` (~304 MB). Ardından `LGSApp_Demo` ve `%TEMP%\lgs-live-src` (eski CFML klonu; gerekirse github.com/skose241/LGSApp'ten yeniden klonlanır) de silindi. LocalDB'de proje veritabanı kalmadı; demo `npx pnpm@10 demo:run` ile yeniden kurulur.
 - `22e637f`: `TestDatabase` ilk veritabanı testinden önce yarıda kesilmiş koşulardan kalan `LGSApp_Test_<guid>` veritabanlarını siler (yalnız varsayılan LocalDB; en az 1 saatlik ve açık bağlantısı olmayanlar; `LGSAPP_TEST_SQL` verilmişse çalışmaz). 9 yeni test, backend 954 test.
 - `fe4768d`: Microsoft paketleri 10.0.14 → 10.0.16, `Microsoft.Bcl.Cryptography` 10.0.16'ya sabitlendi (IdentityModel ile dolaylı 10.0.2 geliyordu). Paket taramasında bilinen açık kalmadı. 25 Aralık'tan beri kırmızı olan CI (NU1902/NU1903, `-warnaserror`) yeşile döndü.
 - Canlıya dağıtıldı (2026-12-29 12.29, Deploy 52490410792, `run_migrations=false`): `fe4768d` ve bekleyen `5c29339`. `/health/ready` ve `/healthz` 200; canlı API açılış günlüğünde ASP.NET Core 10.0.16.
 - Migration yok.
 
 ### Açık kalanlar
-- Canlıda girişle kontrol ve 29 Aralık akşam görevleri (17.30 / 18.15 / 19.00) doğrulanmadı.
+- Kullanıcı canlı siteyi dağıtımdan sonra test etti, çalışıyor. 29 Aralık akşam görevleri (17.30 / 18.15 / 19.00) doğrulanmadı.
 - `GeminiRestClientTests.Attempt_timeout_is_reported_as_timeout_after_attempts` 28 Kasım'da CI'da düştü, sonra geçti; ara sıra düşebilir.
 - `ci.yml` ve `deploy.yml` içinde `dotnet-ef` aracı 10.0.14'te kaldı (CI ve dağıtım bu sürümle geçti).
-- `LGSApp_Demo` + `frontend/apps/web/.demo` ve `%TEMP%\lgs-live-src` silinsin mi, kullanıcı karar vermedi.
+- `frontend/apps/web/.demo` klasörü (~34 MB, ekran görüntüleri dahil) duruyor; silinebilir.
 - Oturum 17 açık kalanları geçerli (`5c29339` dağıtımı hariç, tamamlandı).
 
 ### Sıradaki adımlar
-1. Canlıda giriş ve akşam görevlerinin kontrolü.
+1. Akşam görevlerinin kontrolü.
 2. Oturum 17'deki güvenlik işleri (yerel `.claude/security.md`).
 3. Ocak 2027: ilk Azure faturası → Hetzner / Azure küçültme kararı.
