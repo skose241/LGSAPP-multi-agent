@@ -799,3 +799,59 @@ Test betikleri (Python, kullan-at): `C:\Users\koses\AppData\Local\Temp\claude\9b
 ### Sıradaki adımlar
 1. Öğrenci hesabıyla ana sayfa kontrolü (19.00 öncesi/sonrası).
 2. Oturum 14'teki sıradaki adımlar (öğretmen/müdür geri bildirimi, akşam görev sonuçları, ~2026-12-09 maliyet raporu → Hetzner kararı).
+
+## Oturum 17 — 2026-12-25
+
+### Bu oturumda yapılanlar
+- Notların tamamı gözden geçirilip özetlendi.
+- **Azure maliyeti** (`az` ile Cost Management + faturalama API'si, yalnız okuma):
+  - 24.11–25.12 toplam ≈ 31,47 $: App Service B2 25,96 $, SQL Basic 5,03 $, B1 (ilk gün) 0,48 $; diğerleri ≈ 0.
+  - Günlük sabit ≈ 1,03 $ → ≈ 31 $/ay. Portal Aralık tahmini 31,76 $ (brüt, kredi düşülmeden).
+  - 200 $ deneme kredisi 2026-11-20 → 2026-12-20 geçerliydi, ≈ 26 $ kullanıldı, kalanı yandı. Abonelik Pay-As-You-Go.
+  - İlk gerçek fatura Ocak başı ≈ 12 $ (20–31 Aralık). Fatura dönemi ayın 1–30'u.
+- `5c29339` yazım/tutarlılık düzeltmeleri (push edildi, canlıya DAĞITILMADI):
+  - Backend mesajlarında "şikayet" → "şikâyet"; "Yanıt beklenmeyen biçimde."; "Sağlayıcıya Ulaşılamıyor".
+  - Ödev sorusu düğme etiketleri "Soru 3'i çıkar" → "3. soruyu çıkar"; e2e seçicileri güncellendi.
+  - Çözüm bekleyenler eşik ipucu kodla uyumlu ("bu yüzdeye ulaşan veya aşan").
+  - CLAUDE.md yazım hataları (içerik değişmedi), backend-agent tanımı, backend/infra README eskimiş bilgileri.
+  - Doğrulama: backend build + ilgili 237 test; frontend typecheck, ESLint (değişen dosyalar), vitest 116 + 479. E2E koşulmadı.
+- Commit edilmemiş `mudur-dashboard.tsx` değişikliği (küçük harf etiketler, 3 E2E testini kırıyordu) kullanıcı onayıyla geri alındı.
+- `9ab1c1a`: `.gitignore`'a `.claude/security.md`.
+- Güvenlik raporu (`.claude/security.md`) kodla karşılaştırıldı. Değerlendirme ve yapılacaklar yalnız yerel `.claude/security.md` dosyasının sonunda (depo public olduğu için buraya yazılmadı).
+
+### Kararlar
+- Şimdilik Azure'da kalınacak; Hetzner/küçültme Ocak 2027'de ilk faturadan sonra konuşulacak.
+- Kısa arayüz yazılarında Title Case kuralı geçerli (Oturum 10 teyit).
+
+### Açık kalanlar
+- `5c29339` canlıya dağıtılmadı (17.30–19.00 dışında Deploy iş akışı).
+- `SettingKeys.cs` ayar açıklamalarında "yapay zeka" / "Şikayet" yazımı kaldı (HasData; migration ister, arayüzde gösterilmiyor).
+- README'deki "Havuz yalnızca öğretmen ve müdür hesaplarına açık" cümlesi teyit bekliyor.
+- Bütçe uyarısını 35 $'a çekme önerisi.
+- Oturum 14/15/16 açık kalanları aynen geçerli.
+
+### Sıradaki adımlar
+1. Güvenlik işleri (ayrıntı yerel `.claude/security.md` sonunda).
+2. `5c29339` dağıtımı.
+3. Ocak 2027: ilk Azure faturası → Hetzner / Azure küçültme kararı.
+
+## Oturum 18 — 2026-12-28/29
+
+### Bu oturumda yapılanlar
+- Yerel test kalıntıları silindi (kullanıcı isteğiyle): LocalDB'deki 18 `LGSApp_Test_*` ve `LGSApp_E2E` (~304 MB). `LGSApp_Demo` duruyor.
+- `22e637f`: `TestDatabase` ilk veritabanı testinden önce yarıda kesilmiş koşulardan kalan `LGSApp_Test_<guid>` veritabanlarını siler (yalnız varsayılan LocalDB; en az 1 saatlik ve açık bağlantısı olmayanlar; `LGSAPP_TEST_SQL` verilmişse çalışmaz). 9 yeni test, backend 954 test.
+- `fe4768d`: Microsoft paketleri 10.0.14 → 10.0.16, `Microsoft.Bcl.Cryptography` 10.0.16'ya sabitlendi (IdentityModel ile dolaylı 10.0.2 geliyordu). Paket taramasında bilinen açık kalmadı. 25 Aralık'tan beri kırmızı olan CI (NU1902/NU1903, `-warnaserror`) yeşile döndü.
+- Canlıya dağıtıldı (2026-12-29 12.29, Deploy 52490410792, `run_migrations=false`): `fe4768d` ve bekleyen `5c29339`. `/health/ready` ve `/healthz` 200; canlı API açılış günlüğünde ASP.NET Core 10.0.16.
+- Migration yok.
+
+### Açık kalanlar
+- Canlıda girişle kontrol ve 29 Aralık akşam görevleri (17.30 / 18.15 / 19.00) doğrulanmadı.
+- `GeminiRestClientTests.Attempt_timeout_is_reported_as_timeout_after_attempts` 28 Kasım'da CI'da düştü, sonra geçti; ara sıra düşebilir.
+- `ci.yml` ve `deploy.yml` içinde `dotnet-ef` aracı 10.0.14'te kaldı (CI ve dağıtım bu sürümle geçti).
+- `LGSApp_Demo` + `frontend/apps/web/.demo` ve `%TEMP%\lgs-live-src` silinsin mi, kullanıcı karar vermedi.
+- Oturum 17 açık kalanları geçerli (`5c29339` dağıtımı hariç, tamamlandı).
+
+### Sıradaki adımlar
+1. Canlıda giriş ve akşam görevlerinin kontrolü.
+2. Oturum 17'deki güvenlik işleri (yerel `.claude/security.md`).
+3. Ocak 2027: ilk Azure faturası → Hetzner / Azure küçültme kararı.
