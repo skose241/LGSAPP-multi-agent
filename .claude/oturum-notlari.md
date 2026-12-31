@@ -855,3 +855,32 @@ Test betikleri (Python, kullan-at): `C:\Users\koses\AppData\Local\Temp\claude\9b
 1. Akşam görevlerinin kontrolü.
 2. Oturum 17'deki güvenlik işleri (yerel `.claude/security.md`).
 3. Ocak 2027: ilk Azure faturası → Hetzner / Azure küçültme kararı.
+
+## Oturum 19 — 2026-12-31
+
+### Android APK planı (ertelendi, sonra bakılacak)
+- Yöntem önerisi: mevcut PWA'yı TWA (Trusted Web Activity) olarak Bubblewrap ile APK'ya sarmak; React Native yalnız çevrimdışı çözme gibi yerel özellik gerekirse.
+- Teknik adımlar: JDK 17 (araç büyük olasılıkla istiyor; bilgisayarda Java 23 var) + Android SDK (kurulu değil) → `frontend/apps/android` projesi → imzalama anahtarı → `frontend/apps/web/public/.well-known/assetlinks.json` (parmak izi; proxy uzantılı yolları atladığı için girişe yönlenmez) → derleme. Backend/migration yok.
+- Kullanıcıdan gerekenler: paket adı onayı (öneri `com.netpesinde.app`), anahtar ve şifre yedeği (depo public, commit edilmez), 17.30–19.00 dışında dağıtım, gerçek Android telefonda deneme (giriş, kamera/galeri, toplu fotoğraf, PDF).
+- Riskler: Google geliştirici doğrulaması 2027'de Play dışı APK'lara da yayılıyor (Türkiye tarihi belirsiz; ücretsiz öğrenci/hobi hesabı ~20 cihaz görünüyor). iPhone PWA ile devam eder. Bildirimler ayrı iş.
+- Açık soru: kaç öğrenci kullanacak (20 cihaz sınırı → tam doğrulama veya Play Store).
+
+### Gemini doğrulama hataları incelemesi (kod değişmedi)
+- Kullanıcı gözlemi: üretimde "yapay zekâ farklı şık buldu" hatası sıklaştı.
+- Canlı günlükler (1–30 Aralık, 17.30 ve 18.15): 167 deneme, 144 başarılı, 23 hatalı. 19'u doğrulama aşamasında ret, 4'ünün en az 2'si Gemini 503. Kümeler: 6–13 Aralık 14, 19–27 Aralık 9; diğer günler (28–30 dahil) 0. 27 Aralık otomatik çalışmalarda 4/5 kaldı.
+- Hata metinleri günlükte yok (yalnız veritabanında `GenerationLogs.ErrorMessage` / `AiLogs`); 19 reddin kaçının "farklı şık" olduğu doğrulanmadı.
+- En olası neden (kesinleşmedi): istemde hedef şık veriliyor ve `AiSchemas.Question()` içinde `correctOption`, `explanation`'dan önce; model çözmeden hedef harfi yazıyor. "Model hedef şıktan farklı" uyarısı 30 günde hiç çıkmadı. Üretim `low`, doğrulama `medium` düşünme düzeyinde.
+- Önerilen düzeltme (uygulanmadı): 1) şemada açıklama önce, doğru şık sonra + `propertyOrdering`; 2) istemde "önce çöz, sonra işaretle", hedef şık yalnız tercih; 3) üretimde `medium`; 4) doğrulamadan geçmeyen soruyu aynı çalışmada bir kez daha üretme. Migration gerekmez.
+- **Karar (kullanıcı):** şimdilik bu haliyle kalacak. Doğrulama gevşetilmeyecek önerisi geçerli; hatalar yeniden sıklaşırsa yukarıdaki düzeltmeye dönülür.
+- Günlük sorgusu: App Insights izleme tabloları boş, kayıtlar Log Analytics `AppServiceConsoleLogs` tablosunda (30 gün). `az rest` ile `api.loganalytics.io/v1/workspaces/<id>/query` kullanılır; `az monitor log-analytics` eklenti ister.
+- Akşam görevleri 29 ve 30 Aralık'ta 17.30'da 5/5 üretim yaptı (Oturum 18'deki açık kalanın üretim kısmı kapandı); 19.00 yayını günlükten ayrıca bakılmadı, kullanıcı görevlerin sorunsuz çalıştığını söyledi.
+
+### Açık kalanlar
+- APK: paket adı onayı ve kullanıcı sayısı bekleniyor.
+- Gemini üretim düzeltmesi ertelendi (yukarıdaki karar).
+- Oturum 17/18 açık kalanları geçerli (akşam görevleri kontrolü hariç).
+
+### Sıradaki adımlar
+1. Güvenlik işleri (yerel `.claude/security.md`).
+2. Ocak 2027: ilk Azure faturası → Hetzner / Azure küçültme kararı.
+3. İstenirse APK (TWA) denemesi.
